@@ -4,14 +4,14 @@
     "href": "ai-use.html",
     "title": "AI Use and Verification",
     "section": "",
-    "text": "Google Gemini. November 5th- November 30th, 2026"
+    "text": "Google Gemini. November 5th- November 30th, 2026."
   },
   {
     "objectID": "ai-use.html#starting-point",
     "href": "ai-use.html#starting-point",
     "title": "AI Use and Verification",
     "section": "",
-    "text": "Google Gemini. November 5th- November 30th, 2026"
+    "text": "Google Gemini. November 5th- November 30th, 2026."
   },
   {
     "objectID": "ai-use.html#substantive-prompts",
@@ -53,7 +53,7 @@
     "href": "index.html",
     "title": "MLB Pitching Workload",
     "section": "",
-    "text": "Narrative word count: Replace with a number from 750 to 1,000."
+    "text": "Narrative word count: 775 Words."
   },
   {
     "objectID": "index.html#the-question",
@@ -88,7 +88,7 @@
     "href": "index.html#what-this-means",
     "title": "MLB Pitching Workload",
     "section": "What this means",
-    "text": "What this means\nStarting pitcher workload and swing-and-miss dominance (strikeouts) are meaningfully associated with runs allowed per start, whereas outing-level average velocity and spin rate add little independent predictive value once workload and strikeouts are controlled for. Across our models, each additional strikeout is associated with roughly an 11.7% decrease in expected runs allowed, and the relationship with pitch count is distinctly nonlinear.\nIn practice, however, statistical significance does not translate into precise single-game forecasting. An out-of-sample RMSE of roughly 1.62 runs on a 0–8 run scale means individual outings remain highly volatile due to batted-ball luck, defense, and sequencing. Front offices should treat these metrics as broad evaluation signals rather than rigid in-game pull thresholds.\nTwo limitations constrain these findings: managerial selection bias (managers pull struggling pitchers early while letting effective pitchers cross 95+ pitches) and the narrow September 2025 sample window. Because this is an observational study, these patterns reflect associations rather than causal fatigue effects. A sensible next step is modeling performance at the inning-by-inning or times-through-the-order level**—tracking within-game velocity drop rather than game averages—to isolate true physical fatigue from managerial decision-making."
+    "text": "What this means\nStarting pitcher workload and swing-and-miss dominance (strikeouts) are meaningfully associated with runs allowed per start, whereas outing-level average velocity and spin rate add little independent predictive value once workload and strikeouts are controlled for. Across our models, each additional strikeout is associated with roughly an 11.7% decrease in expected runs allowed, and the relationship with pitch count is distinctly nonlinear.\nIn practice, however, statistical significance does not translate into precise single-game forecasting. An out-of-sample RMSE of roughly 1.62 runs on a 0–8 run scale means individual outings remain highly volatile due to batted-ball luck, defense, and sequencing. Front offices should treat these metrics as broad evaluation signals rather than rigid in-game pull thresholds.\nTwo limitations constrain these findings: managerial selection bias (managers pull struggling pitchers early while letting effective pitchers cross 95+ pitches) and the narrow September 2025 sample window. Because this is an observational study, these patterns reflect associations rather than causal fatigue effects. A sensible next step is modeling performance at the inning-by-inning or times-through-the-order level—tracking within-game velocity drop rather than game averages—to isolate true physical fatigue from managerial decision-making."
   },
   {
     "objectID": "index.html#data-and-code",
