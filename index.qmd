@@ -25,7 +25,6 @@ We fit a simple linear regression (SLR) predicting runs allowed per start from p
 Contrary to that intuition, the fitted slope is negative and statistically significant ($\hat{\beta}_1 = -0.019$, $p = 0.007$), meaning every additional 10 pitches thrown is associated with roughly 0.19 fewer runs allowed on average. Still, pitch count alone explains less than 3% of the variance in scoring ($R^2 = 0.0294$), leaving wide uncertainty around individual outings. This counterintuitive negative trend reflects **managerial selection bias** rather than a protective effect of fatigue: pitchers who surrender runs early are pulled quickly, while effective pitchers earn deeper outings. Isolating true workload effects requires controlling for command and pitch quality.
 
 ```{r}
-# Load packages and data, document preparation, and fit the baseline.
 library(baseballr)
 library(tidyverse)
 library(broom)
@@ -167,9 +166,45 @@ coef(cv_lasso, s = "lambda.1se")
 ## A new direction with AI
 
 **Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
+Our OLS and regularized models treat runs allowed as continuous, even though `runs_allowed` is a right-skewed, non-negative count (0–8) where linear models can produce negative predictions. With AI support, we extended the analysis to a Negative Binomial GLM (`MASS::glm.nb`) with a log link, which models count outcomes directly and accounts for overdispersion.
+
+Independent checks confirm substantial overdispersion—the sample variance ($2.970$) exceeds the mean ($1.882$)—validating the Negative Binomial specification over a standard Poisson model. Across the same 10-fold cross-validation splits, the Negative Binomial GLM achieves an out-of-sample RMSE of 1.621 runs while guaranteeing non-negative predictions. Exponentiated coefficients (incidence rate ratios) sharpen the core story: each additional strikeout reduces expected runs allowed by 11.7% ($\text{IRR} = 0.883$, 95% CI $[0.836, 0.931]$, $p < 0.001$), and the quadratic pitch-count curve remains significant ($p = 0.004$), whereas walks ($p = 0.741$), average velocity ($p = 0.627$), and average spin rate ($p = 0.962$) show no independent effect once workload and strikeouts are controlled for.
 
 ```{r}
 # Implement the verified extension or show its most useful result.
+library(MASS)
+
+# Independent check 1: Overdispersion (variance > mean)
+mean_runs <- mean(starting_pitcher_data$runs_allowed)
+var_runs  <- var(starting_pitcher_data$runs_allowed)
+c(mean = round(mean_runs, 3), variance = round(var_runs, 3))
+
+# Fit Negative Binomial GLM on the core predictors
+m_nb <- glm.nb(
+  runs_allowed ~ poly(pitch_count, 2, raw = TRUE) + walks + strikeouts +
+    avg_velocity + avg_spin_rate,
+  data = starting_pitcher_data
+)
+
+# Incidence Rate Ratios (exponentiated coefficients) and 95% CIs
+tidy(m_nb, exponentiate = TRUE, conf.int = TRUE) %>%
+  dplyr::select(term, estimate, conf.low, conf.high, p.value)
+
+# Independent check 2: 10-fold CV RMSE using the exact same folds as glmnet
+nb_preds <- numeric(nrow(starting_pitcher_data))
+for (k in 1:10) {
+  train_k <- starting_pitcher_data[foldid != k, ]
+  test_k  <- starting_pitcher_data[foldid == k, ]
+  fit_k   <- glm.nb(
+    runs_allowed ~ poly(pitch_count, 2, raw = TRUE) + walks + strikeouts +
+      avg_velocity + avg_spin_rate,
+    data = train_k
+  )
+  nb_preds[foldid == k] <- predict(fit_k, newdata = test_k, type = "response")
+}
+
+nb_cv_rmse <- sqrt(mean((starting_pitcher_data$runs_allowed - nb_preds)^2))
+round(nb_cv_rmse, 3)
 ```
 
 Details are in the [AI-use record](ai-use.qmd).

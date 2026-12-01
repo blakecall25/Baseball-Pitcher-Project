@@ -4,41 +4,34 @@ description: "A concise record of AI-supported work on this project."
 author: "Blake Call, Spencer Snyder"
 ---
 
-This page is a work log, not a second report. Short bullets are welcome. It is separate from the final case study and does not count toward the 750 to 1,000 word range.
-
 ## Starting point
 
-**AI system and date:** Gemini. November 20, 2026
-
-**Before using AI for the required extension, briefly state your question, course-based core model, baseline result, and the specific limitation or opportunity you wanted to address.**
+Google Gemini. November 20, 2026
 
 ## Substantive prompts
 
 Paste the exact prompts that shaped the extension. Include the customized extension-selection prompt from the checkpoint and any important implementation follow-ups. Delete unused prompt blocks.
 
-> Replace with an exact prompt.
-
-> Replace with another exact prompt, if needed.
+> In my STAT 330 project, I am predicting runs_allowed per start for September 2025 MLB starting pitchers ($n = 246$) using pitch_count, walks, strikeouts, avg_velocity, and avg_spin_rate. I already fit a baseline SLR, a multiple linear regression with quadratic and interaction terms, and 10-fold CV Ridge/Elastic Net/LASSO models. Because runs_allowed is a right-skewed, non-negative count (0–8) and linear models can produce negative predictions, what is one appropriate statistical extension beyond linear regression I could implement in Positron, and how should I independently verify it against my course-based models?
 
 ## My decisions
 
-- **Accepted:** What useful advice did you use?
-- **Changed:** What did you adapt to fit your data or goals?
-- **Rejected or corrected:** What advice was unsuitable, unnecessary, or wrong?
+- **Accepted:** Used Gemini's fix for the Statcast `runs_allowed` aggregation (splitting by `inning_topbot` so only opposing team runs are counted), adopted the aspect-ratio and legend improvements for Figure 1, and implemented the Negative Binomial GLM (`MASS::glm.nb`) extension to handle right-skewed count outcomes.
+- **Changed:** Kept the live `baseballr::scrape_statcast_savant()` pull directly in `index.qmd` rather than switching to a static CSV, and kept both workload-by-velocity and workload-by-spin-rate interactions to match our original proposal.
+- **Rejected or corrected:** Rejected verbose narrative drafts in favor of concise, direct prose to stay within the 750–1,000-word budget, and redirected the regularization section from a LASSO-only script to a full Ridge, Elastic Net, and LASSO comparison.
 
-**Connection to the final case study:** Identify where the extension's method and result appear on the final page and how they strengthen the course-based analysis.
+**Connection to the final case study:** The Negative Binomial GLM extension appears in the A new direction with AI section of `index.qmd`. It strengthens the course-based OLS and `glmnet` models by guaranteeing non-negative predictions for discrete run counts and confirming that strikeouts ($\text{IRR} = 0.883$, $p < 0.001$) and nonlinear pitch count ($p = 0.004$) remain the primary drivers of run prevention.
 
 ## Independent verification
 
-1. **Check and result:** Replace with an official source, diagnostic, simulation, manual calculation, comparison with a known method, or another suitable check.
-2. **Check and result:** Replace with a different check and what you learned.
+1. **Overdispersion check:** Calculated the sample mean ($1.882$) and variance ($2.970$) of `runs_allowed` directly in Positron. Because the variance substantially exceeds the mean, this independently confirmed overdispersion and validated choosing `MASS::glm.nb()` over a standard Poisson GLM (per the [MASS package documentation](https://cran.r-project.org/web/packages/MASS/MASS.pdf)).
 
-Link or cite verification sources where appropriate. A second AI response does not count as independent verification.
+2. **Matched out-of-sample cross-validation:** Evaluated the Negative Binomial GLM using the exact same 10-fold `foldid` splits used for `glmnet`, yielding a cross-validated RMSE of **1.621 runs** for a direct, apples-to-apples comparison against the course-based models.
 
 ## Remaining limitation
 
-**State one important uncertainty, failure mode, or limitation that remains.**
+Even with nonlinear terms, regularization, and a Negative Binomial count specification, managerial selection bias (managers pulling struggling pitchers early while letting effective pitchers pitch deeper) and the single-month September 2025 window remain structural limitations that observational regression cannot fully remove.
 
 ## Other AI use, if any
 
-**Briefly disclose earlier debugging, proofreading, or other AI assistance. Write “None” if there was no other use.**
+Gemini was also used earlier in the project to troubleshoot `baseballr` data formatting, resolve Quarto and GitHub Pages `docs/` deployment issues, refine `ggplot2` visuals, and tighten draft text for conciseness.
