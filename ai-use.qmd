@@ -10,9 +10,7 @@ Google Gemini. November 20, 2026
 
 ## Substantive prompts
 
-Paste the exact prompts that shaped the extension. Include the customized extension-selection prompt from the checkpoint and any important implementation follow-ups. Delete unused prompt blocks.
-
-> In my STAT 330 project, I am predicting runs_allowed per start for September 2025 MLB starting pitchers ($n = 246$) using pitch_count, walks, strikeouts, avg_velocity, and avg_spin_rate. I already fit a baseline SLR, a multiple linear regression with quadratic and interaction terms, and 10-fold CV Ridge/Elastic Net/LASSO models. Because runs_allowed is a right-skewed, non-negative count (0–8) and linear models can produce negative predictions, what is one appropriate statistical extension beyond linear regression I could implement in Positron, and how should I independently verify it against my course-based models?
+> "In my STAT 330 project, I am predicting runs_allowed per start for September 2025 MLB starting pitchers ($n = 246$) using pitch_count, walks, strikeouts, avg_velocity, and avg_spin_rate. I already fit a baseline SLR, a multiple linear regression with quadratic and interaction terms, and 10-fold CV Ridge/Elastic Net/LASSO models. Because runs_allowed is a right-skewed, non-negative count (0–8) and linear models can produce negative predictions, what is one appropriate statistical extension beyond linear regression I could implement in Positron, and how should I independently verify it against my course-based models?"
 
 ## My decisions
 
