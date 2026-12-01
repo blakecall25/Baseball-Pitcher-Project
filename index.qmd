@@ -213,6 +213,12 @@ Details are in the [AI-use record](ai-use.qmd).
 
 **Answer the research question directly. Distinguish statistical evidence from practical importance, state the most consequential limitations, and suggest one sensible next step. Avoid causal claims unless the study design supports them.**
 
+Starting pitcher workload and swing-and-miss dominance (`strikeouts`) are meaningfully associated with runs allowed per start, whereas outing-level average velocity and spin rate add little independent predictive value once workload and strikeouts are controlled for. Across our models, each additional strikeout is associated with roughly an 11.7% decrease in expected runs allowed, and the relationship with pitch count is distinctly nonlinear.
+
+In practice, however, statistical significance does not translate into precise single-game forecasting. An out-of-sample RMSE of roughly 1.62 runs on a 0–8 run scale means individual outings remain highly volatile due to batted-ball luck, defense, and sequencing. Front offices should treat these metrics as broad evaluation signals rather than rigid in-game pull thresholds.
+
+Two limitations constrain these findings: managerial selection bias (managers pull struggling pitchers early while letting effective pitchers cross 95+ pitches) and the narrow September 2025 sample window. Because this is an observational study, these patterns reflect associations rather than causal fatigue effects. A sensible next step is modeling performance at the inning-by-inning or times-through-the-order level**—tracking within-game velocity drop rather than game averages—to isolate true physical fatigue from managerial decision-making.
+
 ## Data and code
 
 - **Data:** Pitch-level MLB Statcast data (September 1–30, 2025) from [Baseball Savant (MLB Advanced Media)](https://baseballsavant.mlb.com/), retrieved programmatically via `baseballr::scrape_statcast_savant(start_date = "2025-09-01", end_date = "2025-09-30", player_type = "pitcher")` and aggregated to starting pitcher outings of 30+ pitches.
