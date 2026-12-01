@@ -6,7 +6,7 @@ author: "Blake Call, Spencer Snyder"
 
 ## Starting point
 
-Google Gemini. November 20, 2026
+Google Gemini. November 5th- November 30th, 2026
 
 ## Substantive prompts
 
