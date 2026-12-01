@@ -6,7 +6,7 @@ date: last-modified
 description: "Modeling September 2025 MLB starting pitcher runs allowed using workload, command, and Statcast pitch metrics."
 ---
 
-**Narrative word count:** Replace with a number from 750 to 1,000.
+**Narrative word count:** 775 Words.
 
 ## The question
 
@@ -207,7 +207,7 @@ Starting pitcher workload and swing-and-miss dominance (`strikeouts`) are meanin
 
 In practice, however, statistical significance does not translate into precise single-game forecasting. An out-of-sample RMSE of roughly 1.62 runs on a 0–8 run scale means individual outings remain highly volatile due to batted-ball luck, defense, and sequencing. Front offices should treat these metrics as broad evaluation signals rather than rigid in-game pull thresholds.
 
-Two limitations constrain these findings: managerial selection bias (managers pull struggling pitchers early while letting effective pitchers cross 95+ pitches) and the narrow September 2025 sample window. Because this is an observational study, these patterns reflect associations rather than causal fatigue effects. A sensible next step is modeling performance at the inning-by-inning or times-through-the-order level**—tracking within-game velocity drop rather than game averages—to isolate true physical fatigue from managerial decision-making.
+Two limitations constrain these findings: managerial selection bias (managers pull struggling pitchers early while letting effective pitchers cross 95+ pitches) and the narrow September 2025 sample window. Because this is an observational study, these patterns reflect associations rather than causal fatigue effects. A sensible next step is modeling performance at the inning-by-inning or times-through-the-order level—tracking within-game velocity drop rather than game averages—to isolate true physical fatigue from managerial decision-making.
 
 ## Data and code
 
