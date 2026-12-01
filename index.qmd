@@ -6,7 +6,7 @@ date: last-modified
 description: "Modeling September 2025 MLB starting pitcher runs allowed using workload, command, and Statcast pitch metrics."
 ---
 
-**Narrative word count:** Replace with a number from 750 to 1,000. Probably
+**Narrative word count:** Replace with a number from 750 to 1,000.
 
 ## The question
 
