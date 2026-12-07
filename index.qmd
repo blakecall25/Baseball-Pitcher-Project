@@ -18,7 +18,7 @@ To answer this question, we aggregated pitch-level MLB Advanced Media (Statcast)
 
 We fit a simple linear regression (SLR) predicting runs allowed per start from pitch count alone ($\text{runs\_allowed}_i = \beta_0 + \beta_1\,\text{pitch\_count}_i + \epsilon_i$). This baseline directly tests the naive assumption that heavier in-game workloads correspond to more runs allowed.
 
-The fitted slope is positive and statistically significant (β = 0.0198, p < 0.001), meaning every additional 10 pitches thrown is associated with roughly 0.20 more runs allowed on average. This matches the intuition that heavier workloads accompany more scoring. Still, pitch count alone explains only about 7% of the variance in runs allowed (R² = 0.074), leaving wide uncertainty around individual outings. The estimate is probably conservative: because pitchers who surrender runs early are pulled quickly, deep outings skew toward effective pitchers, which pulls the slope toward zero. Isolating true workload effects requires controlling for command and pitch quality.
+The fitted slope is positive and statistically significant (β = 0.0198, p < 0.001), meaning every additional 10 pitches thrown is associated with roughly 0.20 more runs allowed on average. This matches the intuition that heavier workloads accompany more scoring. Still, pitch count alone explains only about 7% of the variance in runs allowed (R² = 0.074), leaving wide uncertainty around individual outings. Selection effects can push this slope in either direction: pitchers who struggle are pulled early, but longer outings also mean more batters faced and more chances to allow runs. Isolating true workload effects requires controlling for command and pitch quality.
 
 ```{r}
 library(baseballr)
@@ -89,7 +89,7 @@ ggplot(starting_pitcher_data, aes(x = pitch_count, y = runs_allowed)) +
 
 ### Do nonlinear workload and pitch-quality interactions explain performance degradation?
 
-To capture the curved baseline trend, we fit a multiple linear regression adding command (`walks`, `strikeouts`), pitch quality (`avg_velocity`, `avg_spin_rate`), $\text{pitch\_count}^2$, and workload-by-stuff interactions. A nested F-test confirms a significant improvement over the baseline ($F = 5.24$, $p < 0.001$; adjusted $R^2$ rises from $0.069$ to $0.170$). Strikeouts reduce expected runs allowed (β = −0.239, p < 0.001), but walks show no detectable independent effect (β = −0.061, p = 0.55). That is surprising given how closely walks usually track scoring, and it may reflect overlap with pitch count (more walks mean more pitches) or the modest sample size. High VIFs among the polynomial and interaction terms motivate regularization next.
+To allow for a nonlinear workload effect, we fit a multiple linear regression adding command (walks, strikeouts), pitch quality (avg_velocity, avg_spin_rate), $\text{pitch\_count}^2$, and workload-by-stuff interactions. A nested F-test confirms a significant improvement over the baseline ($F = 5.24$, $p < 0.001$; adjusted $R^2$ rises from $0.069$ to $0.170$). Strikeouts are associated with fewer runs allowed (β = −0.239, p < 0.001), but walks show no detectable independent association (β = −0.061, p = 0.55). That is surprising given how closely walks usually track scoring, and it may reflect overlap with pitch count (more walks mean more pitches) or the modest sample size. High VIFs among the polynomial and interaction terms motivate regularization next.
 
 ```{r}
 # Analysis code for this part.
