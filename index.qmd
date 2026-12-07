@@ -6,19 +6,19 @@ date: last-modified
 description: "Modeling September 2025 MLB starting pitcher runs allowed using workload, command, and Statcast pitch metrics."
 ---
 
-**Narrative word count:** 775 Words.
+**Narrative word count:** 800 Words.
 
 ## The question
 
 Major League Baseball front offices, pitching coaches, and player development staff invest heavily in pitcher health and in-game bullpen management, making it critical to distinguish genuine physical fatigue from simple pitch-count heuristics. This case study asks: How effectively do a starting pitcher's workload (pitch count) and command (walks and strikeouts), after controlling for average velocity and spin rate, predict runs allowed per start in September 2025?
 
-To answer this question, we aggregated pitch-level MLB Advanced Media (Statcast) tracking data from the September 2025 regular season using the `baseballr` R package. Each observational unit is an individual starting pitcher appearance ($n = 246$ starts), with total runs allowed (`runs_allowed`) as the response variable and five key predictors: `pitch_count`, `walks`, `strikeouts`, `avg_velocity`, and `avg_spin_rate`. A central data limitation is managerial selection bias (survival bias): because managers pull struggling pitchers early, higher pitch counts appear artificially linked to fewer runs allowed unless command and pitch quality are accounted for.
+To answer this question, we aggregated pitch-level MLB Advanced Media (Statcast) tracking data from the September 2025 regular season using the `baseballr` R package. Each observational unit is an individual starting pitcher appearance ($n = 246$ starts), with total runs allowed (`runs_allowed`) as the response variable and five key predictors: `pitch_count`, `walks`, `strikeouts`, `avg_velocity`, and `avg_spin_rate`. A central data limitation is managerial selection bias (survival bias): because managers pull struggling pitchers early and let effective pitchers go deep, long outings are disproportionately made up of pitchers who are performing well. This likely weakens, rather than reverses, the observed link between pitch count and runs allowed unless command and pitch quality are accounted for.
 
 ## What the baseline shows
 
 We fit a simple linear regression (SLR) predicting runs allowed per start from pitch count alone ($\text{runs\_allowed}_i = \beta_0 + \beta_1\,\text{pitch\_count}_i + \epsilon_i$). This baseline directly tests the naive assumption that heavier in-game workloads correspond to more runs allowed.
 
-Contrary to that intuition, the fitted slope is positive and statistically significant ($\hat{\beta}_1 = 0.019$, $p = 0.0001$), meaning every additional 10 pitches thrown is associated with roughly 0.19 more runs allowed on average. Still, pitch count alone explains less than 7% of the variance in scoring ($R^2 = 0.0731$), leaving wide uncertainty around individual outings. This counterintuitive negative trend reflects managerial selection bias rather than a protective effect of fatigue: pitchers who surrender runs early are pulled quickly, while effective pitchers earn deeper outings. Isolating true workload effects requires controlling for command and pitch quality.
+The fitted slope is positive and statistically significant (β = 0.0198, p < 0.001), meaning every additional 10 pitches thrown is associated with roughly 0.20 more runs allowed on average. This matches the intuition that heavier workloads accompany more scoring. Still, pitch count alone explains only about 7% of the variance in runs allowed (R² = 0.074), leaving wide uncertainty around individual outings. The estimate is probably conservative: because pitchers who surrender runs early are pulled quickly, deep outings skew toward effective pitchers, which pulls the slope toward zero. Isolating true workload effects requires controlling for command and pitch quality.
 
 ```{r}
 library(baseballr)
@@ -89,7 +89,7 @@ ggplot(starting_pitcher_data, aes(x = pitch_count, y = runs_allowed)) +
 
 ### Do nonlinear workload and pitch-quality interactions explain performance degradation?
 
-To capture the curved baseline trend, we fit a multiple linear regression adding command (`walks`, `strikeouts`), pitch quality (`avg_velocity`, `avg_spin_rate`), $\text{pitch\_count}^2$, and workload-by-stuff interactions. A nested F-test confirms a significant improvement over the baseline ($F = 5.24$, $p < 0.001$; adjusted $R^2$ rises from $0.069$ to $0.170$). Controlling for workload and stuff, strikeouts significantly reduce expected runs ($\hat{\beta}_{\text{SO}} = -0.238$, $p < 0.001$) and the quadratic pitch-count term is significant ($p = 0.012$), whereas walks ($p = 0.554$) and both interaction terms ($p > 0.17$) show no independent effect. High VIFs among the polynomial and interaction terms motivate regularization next.
+To capture the curved baseline trend, we fit a multiple linear regression adding command (`walks`, `strikeouts`), pitch quality (`avg_velocity`, `avg_spin_rate`), $\text{pitch\_count}^2$, and workload-by-stuff interactions. A nested F-test confirms a significant improvement over the baseline ($F = 5.24$, $p < 0.001$; adjusted $R^2$ rises from $0.069$ to $0.170$). Strikeouts reduce expected runs allowed (β = −0.239, p < 0.001), but walks show no detectable independent effect (β = −0.061, p = 0.55). That is surprising given how closely walks usually track scoring, and it may reflect overlap with pitch count (more walks mean more pitches) or the modest sample size. High VIFs among the polynomial and interaction terms motivate regularization next.
 
 ```{r}
 # Analysis code for this part.
@@ -110,7 +110,7 @@ glance(m_poly_int) %>% select(r.squared, adj.r.squared, sigma)
 
 ### Which predictors survive Ridge, Elastic Net, and LASSO regularization?
 
-To address multicollinearity among pitch metrics and prevent overfitting, we compared three 10-fold cross-validated regularized models across the same predictors: Ridge ($\alpha = 0$), Elastic Net ($\alpha = 0.5$), and LASSO ($\alpha = 1$). Ridge shrinks correlated predictors together, LASSO performs variable selection by zeroing out weak terms, and Elastic Net balances both.Across 10-fold cross-validation, $[\text{best model}]$ achieves the lowest out-of-sample RMSE at $[\text{value}]$ runs (Table 1). At the parsimonious lambda.1se penalty, LASSO retains $[\text{retained predictors}]$ while shrinking $[\text{zeroed predictors}]$ to zero. This reinforces that in-game command (walks and strikeouts) and workload structure drive run prevention far more reliably than raw average velocity or spin rate alone.
+To address multicollinearity among pitch metrics and prevent overfitting, we compared three 10-fold cross-validated regularized models across the same predictors: Ridge ($\alpha = 0$), Elastic Net ($\alpha = 0.5$), and LASSO ($\alpha = 1$). Ridge shrinks correlated predictors together, LASSO performs variable selection by zeroing out weak terms, and Elastic Net balances both. Across 10-fold cross-validation, the three models are essentially tied on out-of-sample RMSE (1.611 to 1.615 runs at lambda.min), so the choice among them matters little for prediction (Table 1). At the parsimonious lambda.1se penalty, LASSO retains linear pitch count, strikeouts, and a very small velocity coefficient, while shrinking walks, spin rate, the quadratic term, and both interactions to zero. This reinforces that strikeouts and workload drive run prevention far more reliably than walks, average velocity, or spin rate.
 
 ```{r}
 # Analysis code for this part.
@@ -203,7 +203,7 @@ Details are in the [AI-use record](ai-use.qmd).
 
 ## What this means
 
-Starting pitcher workload and swing-and-miss dominance (`strikeouts`) are meaningfully associated with runs allowed per start, whereas outing-level average velocity and spin rate add little independent predictive value once workload and strikeouts are controlled for. Across our models, each additional strikeout is associated with roughly an 11.7% decrease in expected runs allowed, and the relationship with pitch count is distinctly nonlinear.
+Starting pitcher workload and swing-and-miss dominance (strikeouts) are meaningfully associated with runs allowed per start, whereas walks, outing-level average velocity, and spin rate add little independent predictive value once workload and strikeouts are controlled for. Across our models, each additional strikeout is associated with roughly an 11.7% decrease in expected runs allowed, and the pitch-count relationship is increasing but flattens modestly at higher counts.
 
 In practice, however, statistical significance does not translate into precise single-game forecasting. An out-of-sample RMSE of roughly 1.62 runs on a 0–8 run scale means individual outings remain highly volatile due to batted-ball luck, defense, and sequencing. Front offices should treat these metrics as broad evaluation signals rather than rigid in-game pull thresholds.
 
