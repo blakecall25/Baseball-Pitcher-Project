@@ -89,7 +89,7 @@ ggplot(starting_pitcher_data, aes(x = pitch_count, y = runs_allowed)) +
 
 ### Do nonlinear workload and pitch-quality interactions explain performance degradation?
 
-To capture the curved baseline trend, we fit a multiple linear regression adding command (walks, strikeouts), pitch quality (avg_velocity, avg_spin_rate), $\text{pitch\_count}^2$, and workload-by-stuff interactions. A nested F-test confirms a significant improvement over the baseline ($F = [\text{value}]$, $p = [\text{value}]$; adjusted $R^2$ rises from $[\text{base } R^2]$ to $[\text{new } R^2]$). Walks increase expected runs ($\hat{\beta}_{\text{walks}} = [\text{value}]$) while strikeouts reduce them ($\hat{\beta}_{\text{SO}} = [\text{value}]$), but high VIFs among the polynomial and interaction terms motivate regularization next.
+To capture the curved baseline trend, we fit a multiple linear regression adding command (`walks`, `strikeouts`), pitch quality (`avg_velocity`, `avg_spin_rate`), $\text{pitch\_count}^2$, and workload-by-stuff interactions. A nested F-test confirms a significant improvement over the baseline ($F = 5.24$, $p < 0.001$; adjusted $R^2$ rises from $0.069$ to $0.170$). Controlling for workload and stuff, strikeouts significantly reduce expected runs ($\hat{\beta}_{\text{SO}} = -0.238$, $p < 0.001$) and the quadratic pitch-count term is significant ($p = 0.012$), whereas walks ($p = 0.554$) and both interaction terms ($p > 0.17$) show no independent effect. High VIFs among the polynomial and interaction terms motivate regularization next.
 
 ```{r}
 # Analysis code for this part.
