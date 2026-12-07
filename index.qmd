@@ -18,7 +18,7 @@ To answer this question, we aggregated pitch-level MLB Advanced Media (Statcast)
 
 We fit a simple linear regression (SLR) predicting runs allowed per start from pitch count alone ($\text{runs\_allowed}_i = \beta_0 + \beta_1\,\text{pitch\_count}_i + \epsilon_i$). This baseline directly tests the naive assumption that heavier in-game workloads correspond to more runs allowed.
 
-Contrary to that intuition, the fitted slope is negative and statistically significant ($\hat{\beta}_1 = -0.019$, $p = 0.007$), meaning every additional 10 pitches thrown is associated with roughly 0.19 fewer runs allowed on average. Still, pitch count alone explains less than 3% of the variance in scoring ($R^2 = 0.0294$), leaving wide uncertainty around individual outings. This counterintuitive negative trend reflects managerial selection bias rather than a protective effect of fatigue: pitchers who surrender runs early are pulled quickly, while effective pitchers earn deeper outings. Isolating true workload effects requires controlling for command and pitch quality.
+Contrary to that intuition, the fitted slope is positive and statistically significant ($\hat{\beta}_1 = 0.019$, $p = 0.0001$), meaning every additional 10 pitches thrown is associated with roughly 0.19 more runs allowed on average. Still, pitch count alone explains less than 7% of the variance in scoring ($R^2 = 0.0731$), leaving wide uncertainty around individual outings. This counterintuitive negative trend reflects managerial selection bias rather than a protective effect of fatigue: pitchers who surrender runs early are pulled quickly, while effective pitchers earn deeper outings. Isolating true workload effects requires controlling for command and pitch quality.
 
 ```{r}
 library(baseballr)
